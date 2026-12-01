@@ -163,6 +163,7 @@
   .section-content.collapsed{grid-template-rows:0fr;}
   .section-content > div{overflow:hidden; min-height:0;}
 
+  .ing-group-title{font-size:15px; font-weight:700; color:var(--text2, inherit); margin:4px 0 8px 2px;}
   h4.subhead{font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:0.6px; color:var(--text3); margin:0 0 8px 2px;}
 
   .ing-list{background:var(--surface); border-radius:var(--radius-md); box-shadow:var(--shadow); overflow:hidden; margin-bottom:18px;}
@@ -1452,6 +1453,7 @@ const RECIPES = [
   },
   {
     id:"kebbeh-be-sanieh", title:"Kebbeh be Sanieh", emoji:"🥩", tags:["Dishes"],
+    combined:true,
     photo:"images/47d863d38111e38c9e413cd3a8e3c3db.jpg",
     servings:6, servingsUnit:"servings",
     sections:[{title:"Filling", ingredients:[
@@ -2999,8 +3001,8 @@ function ingDisplay(i, ratio){
   return `<span class="ing-amt">${v}${esc(unitLabel)}${wholeUnit}</span><span class="ing-name">${esc(i.name)}</span>`;
 }
 
-function stepChipDisplay(name, recipe, ratio){
-  const ingr = recipe.sections.flatMap(s=>s.ingredients).find(x=>x.name===name);
+function stepChipDisplay(name, recipe, ratio, sec){
+  const ingr = (sec && sec.ingredients.find(x=>x.name===name)) || recipe.sections.flatMap(s=>s.ingredients).find(x=>x.name===name);
   if(!ingr) return "";
   const v = scaledAmount(ingr.amount, ratio);
   let amt;
@@ -3201,11 +3203,29 @@ function renderDetailView(){
   const ratio = current/base;
   const inPlan = State.mealPlan.includes(r.id);
 
-  const sectionsHtml = r.sections.map((sec, idx)=>{
+  const stepCard = (st, sec)=>{
+    const chips = st.uses.map(name=>stepChipDisplay(name, r, ratio, sec)).join("");
+    return `<div class="step-card">
+        <div class="step-head"><div class="step-num"></div></div>
+        ${chips?`<div class="step-chips">${chips}</div>`:""}
+        <div class="step-text">${esc(st.text)}</div>
+      </div>`;
+  };
+  const sectionsHtml = (r.combined && r.sections.length>1) ? `
+      <div class="section-block">
+        <div class="section-content">
+          <div>
+            <h4 class="subhead">Ingredients</h4>
+            ${r.sections.map(sec=>`${sec.title?`<div class="ing-group-title">${esc(sec.title)}</div>`:""}<div class="ing-list">${sec.ingredients.map(i=>`<div class="ing-row">${ingDisplay(i, ratio)}</div>`).join("")}</div>`).join("")}
+            <h4 class="subhead">Method</h4>
+            <div class="steps-list">${r.sections.flatMap(sec=>sec.steps.map(st=>stepCard(st, sec))).join("")}</div>
+          </div>
+        </div>
+      </div>` : r.sections.map((sec, idx)=>{
     const collapsed = State.collapsedSections[r.id] && State.collapsedSections[r.id].has(idx);
     const ingHtml = sec.ingredients.map(i=>`<div class="ing-row">${ingDisplay(i, ratio)}</div>`).join("");
     const stepsHtml = sec.steps.map(st=>{
-      const chips = st.uses.map(name=>stepChipDisplay(name, r, ratio)).join("");
+      const chips = st.uses.map(name=>stepChipDisplay(name, r, ratio, sec)).join("");
       return `<div class="step-card">
         <div class="step-head"><div class="step-num"></div></div>
         ${chips?`<div class="step-chips">${chips}</div>`:""}
