@@ -1,4 +1,4 @@
-const CACHE_NAME = 'claires-kitchen-v30';
+const CACHE_NAME = 'claires-kitchen-v31';
 const PRECACHE_URLS = [
   "./",
   "index.html",
