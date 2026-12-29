@@ -1603,9 +1603,11 @@ const RECIPES = [
     servings:4, servingsUnit:"servings",
     sections:[
       {title:"Mujadara", ingredients:[
-          ing("lentils",200,"g"), ing("onion",1,"whole"), ing("salt",0,"to taste"),
+          ing("lentils",200,"g"), ing("onion",1,"whole"), ing("olive oil",0,"to taste"),
+          ing("water",800,"ml"), ing("salt",0,"to taste"),
         ], steps:[
-          {text:"Boil everything in salted water.", uses:["lentils","onion","salt"]},
+          {text:"Chop the onion and fry it in a pan with olive oil until soft and golden.", uses:["onion","olive oil"]},
+          {text:"Add the lentils, water and salt. Bring to a boil, then simmer until the lentils are soft, adding a splash more water if it gets dry.", uses:["lentils","water","salt"]},
           {text:"Once cooked, let it cool, then blend.", uses:[]},
           {text:"Serve with olive oil, rice, or the cabbage salad (salatet malfouf).", uses:[]},
         ]},
